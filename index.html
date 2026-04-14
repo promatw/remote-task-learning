@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Remote Task 學習記錄｜2026-04-01</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Source+Code+Pro:wght@400;600&display=swap');
+
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --border: #e0dbd0;
+    --text-primary: #1a1814;
+    --text-secondary: #5a5550;
+    --text-muted: #9a9590;
+    --accent-blue: #1a56a0;
+    --accent-blue-light: #e8f0fb;
+    --accent-green: #1a7a4a;
+    --accent-green-light: #e8f7ee;
+    --accent-red: #c0392b;
+    --accent-red-light: #fdecea;
+    --accent-orange: #d4600a;
+    --accent-orange-light: #fef3e8;
+    --accent-purple: #6b3fa0;
+    --accent-purple-light: #f3eeff;
+    --accent-teal: #0e7490;
+    --accent-teal-light: #e0f7fa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 40px;
+  }
+
+  /* Header */
+  .header {
+    border-bottom: 2px solid var(--text-primary);
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+  }
+  .header-tag {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .header-meta {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 48px;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Comparison table */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 160px 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .compare-cell {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .compare-cell:nth-child(3n) { border-right: none; }
+  .compare-cell.last-row, .compare-cell.last-row ~ .compare-cell { border-bottom: none; }
+  .compare-header {
+    background: var(--text-primary);
+    color: white;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+  .compare-label {
+    background: var(--bg);
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+  .fail-col { background: var(--accent-red-light); }
+  .success-col { background: var(--accent-green-light); }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 4px;
+  }
+  .tag-fail { background: var(--accent-red-light); color: var(--accent-red); }
+  .tag-success { background: var(--accent-green-light); color: var(--accent-green); }
+  .tag-info { background: var(--accent-blue-light); color: var(--accent-blue); }
+  .tag-warn { background: var(--accent-orange-light); color: var(--accent-orange); }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .flow-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+  .flow-step {
+    flex: 1;
+    padding: 16px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    position: relative;
+  }
+  .flow-step strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    opacity: 0.7;
+  }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--text-muted);
+    padding: 4px 8px;
+  }
+  .flow-fail { background: var(--accent-red-light); border: 1px solid #f5c6c2; }
+  .flow-success { background: var(--accent-green-light); border: 1px solid #b8e8cc; }
+  .flow-neutral { background: var(--accent-blue-light); border: 1px solid #c0d8f5; }
+  .flow-gap { height: 12px; }
+
+  /* Steps status */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .step-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .step-card-header {
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-card-body {
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+  }
+  .step-used { --hue: var(--accent-green); }
+  .step-used .step-card-header { background: var(--accent-green-light); color: var(--accent-green); }
+  .step-unused .step-card-header { background: var(--accent-orange-light); color: var(--accent-orange); }
+  .step-potential .step-card-header { background: var(--accent-purple-light); color: var(--accent-purple); }
+
+  /* Future use */
+  .future-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .future-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    background: var(--surface);
+  }
+  .future-card-icon {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+  .future-card h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .future-card p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* Summary box */
+  .summary-box {
+    background: var(--text-primary);
+    color: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+  }
+  .summary-box h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    opacity: 0.9;
+  }
+  .summary-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    opacity: 0.85;
+  }
+  .summary-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: white;
+    flex-shrink: 0;
+    margin-top: 7px;
+    opacity: 0.6;
+  }
+
+  /* Warning / note */
+  .note {
+    background: var(--accent-orange-light);
+    border-left: 3px solid var(--accent-orange);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.7;
+    margin-top: 16px;
+  }
+  .note strong { color: var(--accent-orange); }
+
+  code {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--accent-blue);
+  }
+
+  .verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  @media print {
+    body { background: white; }
+    .page { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-tag">學習記錄 · Remote Task 自動發布</div>
+    <h1>從失敗到成功：雲端排程自動發布 WordPress<br>的完整歷程</h1>
+    <div class="header-meta">記錄日期：2026-04-01　｜　網站：healthtreetw.org　｜　任務：Daily health news publisher</div>
+  </div>
+
+  <!-- Section 1: 核心差異比對 -->
+  <div class="section">
+    <div class="section-title">01 · 昨天失敗 vs 今天成功 — 核心差異</div>
+    <div class="compare-grid">
+      <div class="compare-cell compare-header">比較項目</div>
+      <div class="compare-cell compare-header fail-col">❌ 昨天（失敗）</div>
+      <div class="compare-cell compare-header success-col">✅ 今天（成功）</div>
+
+      <div class="compare-cell compare-label">執行環境</div>
+      <div class="compare-cell fail-col">Cowork Linux 沙盒<br><span class="tag tag-fail">外部網路 EGRESS_BLOCKED</span></div>
+      <div class="compare-cell success-col">Claude Code Remote Task<br><span class="tag tag-success">Full 網路存取</span></div>
+
+      <div class="compare-cell compare-label">WordPress 連線</div>
+      <div class="compare-cell fail-col">Python urllib 直接呼叫 REST API<br>→ DNS 解析失敗，完全無法連線</div>
+      <div class="compare-cell success-col">Python urllib 直接呼叫 REST API<br>→ 連線成功，發布 HTTP 200</div>
+
+      <div class="compare-cell compare-label">狀態檔存放</div>
+      <div class="compare-cell fail-col"><code>C:\Users\sushi_\OneDrive\...</code><br>Linux 沙盒無法讀取 Windows 路徑</div>
+      <div class="compare-cell success-col">WordPress Options<br><code>daily_health_news_state</code></div>
+
+      <div class="compare-cell compare-label">發布方式</div>
+      <div class="compare-cell fail-col">嘗試 Python urllib<br>→ 因網路封鎖完全失敗</div>
+      <div class="compare-cell success-col">Python urllib REST API<br>→ 成功發布文章 ID: 191</div>
+
+      <div class="compare-cell compare-label last-row">根本原因</div>
+      <div class="compare-cell fail-col last-row">Cowork 沙盒封鎖外部網路<br>+ 本機路徑在雲端不可存取</div>
+      <div class="compare-cell success-col last-row">Remote Task 雲端環境<br>可正常連線外部網站 ✅</div>
+    </div>
+  </div>
+
+  <!-- Section 2: 執行流程對比 -->
+  <div class="section">
+    <div class="section-title">02 · 執行流程圖示對比</div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <!-- 昨天 -->
+      <div>
+        <div style="font-size:13px; font-weight:700; color:var(--accent-red); margin-bottom:12px;">❌ 昨天 — Cowork Local Task</div>
+        <div class="flow">
+          <div class="flow-step flow-neutral"><strong>步驟一</strong>讀取 <code>state.json</code><br>從 Windows 本機路徑</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step flow-neutral"><strong>步驟二</strong>WebFetch 抓取各網站文章</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step flow-neutral"><strong>步驟三～四</strong>翻譯、整理、組合 HTML</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step flow-fail"><strong>步驟五 ❌ 失敗點</strong>Python urllib 呼叫<br>healthtreetw.org<br>→ EGRESS_BLOCKED<br>DNS 解析失敗</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step flow-fail"><strong>步驟六 ❌ 失敗點</strong>state.json 只能存到<br>outputs 資料夾<br>需手動搬移</div>
+        </div>
+      </div>
+
+      <!-- 今天 -->
+      <div>
+        <div style="font-size:13px; font-weight:700; color:var(--accent-green); margin-bottom:12px;">✅ 今天 — Claude Code Remote Task</div>
+        <div class="flow">
+          <div class="flow-step flow-success"><strong>步驟一 ✅</strong>讀取 WordPress Options<br><code>daily_health_news_state</code><br>從雲端 REST API 取得</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step flow-neutral"><strong>步驟二</strong>WebFetch 抓取各網站文章<br>（Mod_Security 問題已繞過）</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step flow-neutral"><strong>步驟三～四</strong>翻譯、整理、組合 HTML</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step flow-success"><strong>步驟五 ✅</strong>Python urllib REST API<br>→ 連線成功<br>→ 文章 ID: 191 發布成功</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step flow-success"><strong>步驟六 ✅</strong>狀態寫回 WordPress Options<br>累計 3 篇，下次從第 5 個開始</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: 昨天建構的步驟分析 -->
+  <div class="section">
+    <div class="section-title">03 · 昨天建構的三個步驟 — 今天用了哪些？</div>
+    <div class="steps-grid">
+      <div class="step-card step-used">
+        <div class="step-card-header">✅ 步驟一：AI Engine 外掛</div>
+        <div class="step-card-body">
+          <strong>今天有用到嗎？</strong>間接有用。<br><br>
+          AI Engine MCP 已啟用，雖然今天的 Remote Task 最終用 Python REST API 發布，但 AI Engine 讓網站具備 MCP 能力，未來可直接呼叫。<br><br>
+          <span class="tag tag-info">建議保留</span>
+        </div>
+      </div>
+      <div class="step-card step-unused">
+        <div class="step-card-header">⚠️ 步驟二：MCP Bearer Token</div>
+        <div class="step-card-body">
+          <strong>今天有用到嗎？</strong>沒有。<br><br>
+          今天的成功完全依賴 Python REST API + Application Password，沒有走 MCP 路徑。<br><br>
+          <strong>需要關掉嗎？</strong>不需要，保留不影響任何功能，也不耗費資源。<br><br>
+          <span class="tag tag-warn">保留備用</span>
+        </div>
+      </div>
+      <div class="step-card step-unused">
+        <div class="step-card-header">⚠️ 步驟三：Claude Connectors</div>
+        <div class="step-card-body">
+          <strong>今天有用到嗎？</strong>沒有。<br><br>
+          claude.ai Connector 因為 OAuth 問題無法連線，今天的 Remote Task 根本沒有使用任何 Connector。<br><br>
+          <strong>需要關掉嗎？</strong>不需要，留著等 Anthropic 修復 Bearer Token 支援。<br><br>
+          <span class="tag tag-warn">保留等待</span>
+        </div>
+      </div>
+    </div>
+    <div class="note">
+      <strong>結論：</strong>三個步驟都不需要關閉。它們不會互相干擾，也不會增加費用。留著反而是好事——等 Anthropic 日後支援 Bearer Token 後，步驟二和三就能直接啟用更強大的 MCP 整合。
+    </div>
+  </div>
+
+  <!-- Section 4: 未來應用方向 -->
+  <div class="section">
+    <div class="section-title">04 · 已建構能力的後續應用方向</div>
+    <div class="future-grid">
+      <div class="future-card">
+        <div class="future-card-icon">🤖</div>
+        <h4>AI Engine MCP + 自然語言管理網站</h4>
+        <p>透過 Claude Desktop 用自然語言管理 healthtreetw.org，例如「列出最近 10 篇文章」「修改某篇文章標題」「查詢分類統計」，不需要進 WordPress 後台。</p>
+      </div>
+      <div class="future-card">
+        <div class="future-card-icon">📊</div>
+        <h4>定期網站健康報告</h4>
+        <p>新增第二個 Remote Task，每週自動透過 MCP 讀取網站數據（文章數、分類分佈、最近更新），生成週報發布或寄信通知。</p>
+      </div>
+      <div class="future-card">
+        <div class="future-card-icon">🌐</div>
+        <h4>多語言自動翻譯發布</h4>
+        <p>擴展現有 prompt，讓 Remote Task 在發布繁體中文版的同時，自動生成英文版文章發布到指定分類，服務國際病友。</p>
+      </div>
+      <div class="future-card">
+        <div class="future-card-icon">🔔</div>
+        <h4>Connector 升級（等 Anthropic 支援）</h4>
+        <p>目前 Bearer Token 在 Web Connector 尚未支援。一旦 Anthropic 修復此問題，可將現有設定直接升級為完整 MCP Connector，讓 Scheduled Task 有更豐富的工具可用。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: Python REST API 運作流程 -->
+  <div class="section">
+    <div class="section-title">06 · Python REST API 運作流程解析（補充）</div>
+
+    <div style="background:var(--accent-blue-light);border-left:3px solid var(--accent-blue);border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:20px;font-size:13px;line-height:1.8;">
+      <strong style="color:var(--accent-blue);">重要觀念：MCP 完全未參與今天的成功。</strong><br>
+      今天的流程是純粹的「Anthropic 雲端電腦 → 網際網路 → WordPress 伺服器」，和 MCP、Connector 毫無關係。
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;">
+      <div style="background:var(--text-primary);color:white;padding:12px 16px;font-size:12px;font-weight:700;letter-spacing:0.05em;">角色</div>
+      <div style="background:var(--text-primary);color:white;padding:12px 16px;font-size:12px;font-weight:700;letter-spacing:0.05em;">做了什麼</div>
+      <div style="background:var(--text-primary);color:white;padding:12px 16px;font-size:12px;font-weight:700;letter-spacing:0.05em;">類比</div>
+
+      <div style="padding:12px 16px;font-size:13px;background:var(--accent-purple-light);color:var(--accent-purple);font-weight:500;border-bottom:1px solid var(--border);">Claude AI 大腦</div>
+      <div style="padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);border-left:1px solid var(--border);">讀 prompt，寫出 Python 程式碼，指揮 Python 執行環境跑起來</div>
+      <div style="padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);border-left:1px solid var(--border);">工程師寫好程式交給電腦執行</div>
+
+      <div style="padding:12px 16px;font-size:13px;background:var(--accent-blue-light);color:var(--accent-blue);font-weight:500;border-bottom:1px solid var(--border);">Python urllib</div>
+      <div style="padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);border-left:1px solid var(--border);">發出標準 HTTP 請求，帶上帳號密碼（Application Password），穿過網際網路打到 WordPress</div>
+      <div style="padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);border-left:1px solid var(--border);">用 Postman 或 curl 打 API</div>
+
+      <div style="padding:12px 16px;font-size:13px;background:var(--accent-green-light);color:var(--accent-green);font-weight:500;border-bottom:1px solid var(--border);">WordPress REST API</div>
+      <div style="padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);border-left:1px solid var(--border);">收到請求、驗證身份，把文章寫進資料庫，回傳「成功，ID: 191」</div>
+      <div style="padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);border-left:1px solid var(--border);">餐廳收到訂單，確認付款，出餐</div>
+
+      <div style="padding:12px 16px;font-size:13px;background:var(--accent-orange-light);color:var(--accent-orange);font-weight:500;">wp_options 資料表</div>
+      <div style="padding:12px 16px;font-size:13px;border-left:1px solid var(--border);">儲存 <code>daily_health_news_state</code>，記錄輪替索引和已看過文章清單</div>
+      <div style="padding:12px 16px;font-size:13px;border-left:1px solid var(--border);">雲端筆記本，下次執行時讀取</div>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:20px;">
+      <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px;">完整執行流程（白話版）</div>
+      <div style="display:flex;flex-direction:column;gap:0;">
+
+        <div style="display:flex;gap:16px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--accent-purple-light);color:var(--accent-purple);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">1</div>
+          <div style="font-size:13px;line-height:1.7;"><strong>Anthropic 雲端排程觸發</strong>，上午 08:00 自動啟動 Remote Task，分配一台雲端 Linux 電腦執行</div>
+        </div>
+
+        <div style="display:flex;gap:16px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--accent-purple-light);color:var(--accent-purple);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">2</div>
+          <div style="font-size:13px;line-height:1.7;"><strong>Claude 讀取 prompt</strong>，理解任務內容，開始執行步驟一：用 Python 呼叫 <code>healthtreetw.org/wp-json/wp/v2/settings</code>，讀出 <code>daily_health_news_state</code> 取得輪替索引</div>
+        </div>
+
+        <div style="display:flex;gap:16px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--accent-blue-light);color:var(--accent-blue);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">3</div>
+          <div style="font-size:13px;line-height:1.7;"><strong>WebFetch 抓取各新聞網站</strong>，今日輪到 HealthTree、TBMTA、ecancer、IMF、KBDCA，逐一抓取最新文章</div>
+        </div>
+
+        <div style="display:flex;gap:16px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--accent-blue-light);color:var(--accent-blue);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">4</div>
+          <div style="font-size:13px;line-height:1.7;"><strong>Claude 翻譯整理</strong>，英文、韓文、日文翻成繁體中文，組合成 HTML 文章格式</div>
+        </div>
+
+        <div style="display:flex;gap:16px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--accent-green-light);color:var(--accent-green);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">5</div>
+          <div style="font-size:13px;line-height:1.7;"><strong>Python 發布文章</strong>，用 <code>urllib.request</code> POST 到 <code>/wp-json/wp/v2/posts</code>，帶上 Application Password 認證，WordPress 驗證通過後建立文章 ID: 191，分類「日常保健」</div>
+        </div>
+
+        <div style="display:flex;gap:16px;align-items:flex-start;padding:12px 0;">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--accent-green-light);color:var(--accent-green);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">6</div>
+          <div style="font-size:13px;line-height:1.7;"><strong>Python 更新狀態</strong>，把新的 rotation_index 和 seen_articles 寫回 <code>wp_options</code>，下次執行時接著跑下一組網站</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>為什麼昨天用同樣的 Python urllib 卻失敗？</strong><br>
+      昨天跑在 <strong>Cowork 的 Linux 沙盒</strong>，沙盒封鎖了對外網路（EGRESS_BLOCKED），Python 根本連不到 healthtreetw.org。今天改用 <strong>Claude Code Remote Task</strong>，雲端環境設定了 Full 網路存取，Python 可以自由連線任何外部網址，所以一模一樣的程式碼就成功了。
+    </div>
+  </div>
+
+  <!-- Section 5: 總結 -->
+  <div class="section">
+    <div class="section-title">05 · 最終架構總結</div>
+    <div class="summary-box">
+      <h3>✅ 目前運作中的架構</h3>
+      <div class="summary-row"><div class="summary-dot"></div><div>Remote Task（雲端）每天上午 08:00 自動執行，完全不需要電腦開著</div></div>
+      <div class="summary-row"><div class="summary-dot"></div><div>本機 Cowork Task 每天下午 13:30 備援執行，觀察穩定後撤銷</div></div>
+      <div class="summary-row"><div class="summary-dot"></div><div>狀態管理從本機 state.json 改為 WordPress Options，雲端可讀寫</div></div>
+      <div class="summary-row"><div class="summary-dot"></div><div>兩個 Task 各自維護獨立狀態索引，過渡期可能偶爾重複發布，屬正常現象</div></div>
+      <div class="summary-row"><div class="summary-dot"></div><div>AI Engine MCP、Bearer Token、Claude Connector 皆已建構完成，隨時可擴充</div></div>
+      <div style="margin-top:20px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.2); font-size:12px; opacity:0.6;">
+        關鍵突破：Cowork 沙盒封鎖外部網路 → 改用 Claude Code Remote Task（Full 網路）+ Python REST API 直接發布
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
